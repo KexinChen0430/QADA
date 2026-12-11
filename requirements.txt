@@ -1,0 +1,6 @@
+# Direct third-party dependencies imported by the generation script.
+# Versions were not provided in the supplied package.
+torch
+transformers
+peft
+accelerate
