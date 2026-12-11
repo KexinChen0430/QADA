@@ -1,0 +1,1337 @@
+% Public supplementary material; official style embedded unchanged.
+\begin{filecontents*}{aaai2027.sty}
+%
+% WARNING: IF YOU ARE USING THIS STYLE SHEET FOR AN AAAI PUBLICATION, YOU
+% MAY NOT MODIFY IT FOR ANY REASON. MODIFICATIONS (IN YOUR SOURCE
+% OR IN THIS STYLE SHEET WILL RESULT IN REJECTION OF YOUR PAPER).
+%
+% WARNING: This style is NOT guaranteed to work. It is provided in the
+% hope that it might make the preparation of papers easier, but this style
+% file is provided "as is" without warranty of any kind, either express or
+% implied, including but not limited to the implied warranties of
+% merchantability, fitness for a particular purpose, or noninfringement.
+% You use this style file at your own risk. Standard disclaimers apply.
+% There are undoubtably bugs in this style. If you would like to submit
+% bug fixes, improvements, etc. please let us know. Please use the contact form
+% at www.aaai.org.
+%
+% Do not use this file unless you are an experienced LaTeX user.
+%
+\NeedsTeXFormat{LaTeX2e}%
+\ProvidesPackage{aaai2027}[2027/10/21 AAAI 2027 Submission format]%
+
+%
+% BASIC DEFINITIONS
+\def\aaai@conferenceyear{2027}%
+\typeout{Conference Style for AAAI for LaTeX 2e}%
+\def\copyright@on{T}
+\def\showauthors@on{T}
+\def\nocopyright{\gdef\copyright@on{}}
+\def\copyright@year{\aaai@conferenceyear}
+\def\copyright@text{Copyright \copyright\space \copyright@year,
+Association for the Advancement of Artificial Intelligence (www.aaai.org).
+All rights reserved.}
+
+%
+% OPTION PROCESSING
+\DeclareOption{submission}{%
+  \gdef\copyright@text{This is an anonymized submission for review purposes only. Distribution, citation, or public sharing of this manuscript is strictly prohibited. Copyright and publication details will appear in the final version if accepted.}%
+  \gdef\showauthors@on{}%
+  \long\gdef\pdfinfo #1{\relax}%
+}%
+\DeclareOption{draft}{%
+  \gdef\copyright@on{}%
+}%
+\DeclareOption{preprint}{%
+  \gdef\copyright@on{}%
+}%
+% gf: End changes for copyright notice (used in \maketitle, below)
+\DeclareOption{ccby}{%
+  \gdef\copyright@text{Copyright \copyright\space \copyright@year,
+Association for the Advancement of Artificial Intelligence (www.aaai.org).
+This work is published under the \mbox{CC~BY~4.0} license: https://creativecommons.org/licenses/by/4.0/.}%
+}%
+\ProcessOptions\relax%
+
+%
+% ENGINE GUARD — this style requires PDFLaTeX.
+% Attempting to compile with XeLaTeX or LuaLaTeX will stop here with a clear
+% error instead of producing silently broken output.
+\RequirePackage{iftex}
+\RequirePDFTeX
+%
+% FONT ENCODING — T1 is the correct encoding for PDFLaTeX with Type 1 fonts.
+% It enables proper hyphenation of words with accented characters and correct
+% copy/search of accented text in the generated PDF.
+\RequirePackage[T1]{fontenc}
+% SERIF TEXT FONT — newtxtext provides a Times-like text face that is
+% PDFLaTeX-native, Type 1-compatible, and more carefully maintained than
+% the legacy times package. Authors must not load \usepackage{times}
+% or any competing text-font package in their document preamble.
+\RequirePackage{newtxtext}
+% SANS-SERIF FONT — helvet provides Helvetica for sans-serif text.
+\RequirePackage{helvet}
+% MONOSPACED FONT — courier provides Courier for typewriter/code text.
+\RequirePackage{courier}
+%
+\RequirePackage{placeins} % To enforce float barrier before references
+
+%
+% PHYSICAL PAGE LAYOUT
+\setlength\topmargin{-0.25in} \setlength\oddsidemargin{-0.25in}
+\setlength\textheight{9.0in} \setlength\textwidth{7.0in}
+\setlength\columnsep{0.375in} \newlength\titlebox \setlength\titlebox{2.25in}
+\setlength\headheight{0pt}  \setlength\headsep{0pt}
+%\setlength\footheight{0pt}  \setlength\footskip{0pt}
+\thispagestyle{empty} \pagestyle{empty}
+\flushbottom \twocolumn \sloppy
+% Enforce letter-paper PDF page size. Owned here so authors do not need
+% fragile pdfpagewidth/pdfpageheight lines in their preamble.
+\pdfpagewidth=8.5in
+\pdfpageheight=11in
+% We're never going to need a table of contents, so just flush it to
+% save space --- suggested by drstrip@sandia-2
+\def\addcontentsline#1#2#3{}
+\def\copyrighttext#1{\gdef\copyright@on{T}\gdef\copyright@text{#1}}
+\def\copyrightyear#1{\gdef\copyright@on{T}\gdef\copyright@year{#1}}
+
+% 
+% TITLE PREPARATION
+\def\maketitle{%
+  \par%
+  \begingroup % to make the footnote style local to the title
+    \def\thefootnote{\fnsymbol{footnote}}
+    \twocolumn[\@maketitle]
+    % Redirect \@footnotetext so that \@thanks footnotes land in
+    % \aaai@thanksins (output after body footnotes) rather than \footins.
+    \long\def\@footnotetext##1{\insert\aaai@thanksins{%
+        \protect\footnotesize\interlinepenalty\interfootnotelinepenalty
+        \splittopskip\footnotesep\splitmaxdepth\dp\strutbox
+        \floatingpenalty\@MM\hsize\columnwidth\@parboxrestore
+        \protected@edef\@currentlabel{%
+           \csname p@footnote\endcsname\@thefnmark}%
+        \color@begingroup
+          \@makefntext{%
+            \rule\z@\footnotesep\ignorespaces##1\@finalstrut\strutbox}%
+        \color@endgroup}}%
+    \@thanks%
+  \endgroup%
+  % Insert copyright slug unless turned off
+  \if T\copyright@on
+    \insert\aaai@copyrightins{\noindent\footnotesize\copyright@text}%
+    \global\aaai@copyrightpendingtrue
+    \xdef\aaai@titlepage{\the\c@page}%
+  \fi%
+  %
+  \setcounter{footnote}{0}%
+  \let\maketitle\relax%
+  \let\@maketitle\relax%
+  \gdef\@thanks{}%
+  \gdef\@author{}%
+  \gdef\@title{}%
+  \let\thanks\relax%
+}%
+\long\gdef\affiliations #1{ \def \aaai@affiliations{\if T\showauthors@on#1\fi}}%
+%
+\def\@maketitle{%
+  \def\aaai@theauthors{\if T\showauthors@on\@author\else Anonymous submission\fi}
+  \newcounter{aaai@eqfn}\setcounter{aaai@eqfn}{0}%
+  \newcounter{aaai@corrfn}\setcounter{aaai@corrfn}{0}%
+  \newif\ifaaai@corrmulti\aaai@corrmultifalse
+  \newsavebox{\titlearea}
+  \sbox{\titlearea}{
+    \let\footnote\relax\let\thanks\relax%
+    \setcounter{footnote}{0}%
+    \def\equalcontrib{%
+      \ifnum\value{aaai@eqfn}=0%
+        \footnote{These authors contributed equally.}%
+        \setcounter{aaai@eqfn}{\value{footnote}}%
+      \else%
+        \footnotemark[\value{aaai@eqfn}]%
+      \fi%
+    }%
+    \def\corresponding{%
+      \ifnum\value{aaai@corrfn}=0%
+        \footnote{Corresponding author.}%
+        \setcounter{aaai@corrfn}{\value{footnote}}%
+      \else%
+        \footnotemark[\value{aaai@corrfn}]%
+        \global\aaai@corrmultitrue
+      \fi%
+    }%
+    \vbox{%
+      \hsize\textwidth%
+      \linewidth\hsize%
+      \vskip 0.625in minus 0.125in%
+      \centering%
+      {\LARGE\bf \@title \par}%
+      \vskip 0.1in plus 0.5fil minus 0.05in%
+      {\Large{\textbf{\aaai@theauthors\ifhmode\\\fi}}}%
+      \vskip .2em plus 0.25fil%
+      {\normalsize \aaai@affiliations\ifhmode\\\fi}%
+      \vskip 1em plus 2fil%
+    }%
+  }%
+%
+  \newlength\actualheight%
+  \settoheight{\actualheight}{\usebox{\titlearea}}%
+  \ifdim\actualheight>\titlebox%
+    \setlength{\titlebox}{\actualheight}%
+  \fi%
+%
+  \vbox to \titlebox {%
+    \let\footnote\thanks\relax%
+    \setcounter{footnote}{0}%
+    \def\equalcontrib{%
+      \ifnum\value{aaai@eqfn}=0%
+        \footnote{These authors contributed equally.}%
+        \setcounter{aaai@eqfn}{\value{footnote}}%
+      \else%
+        \footnotemark[\value{aaai@eqfn}]%
+      \fi%
+    }%
+    \def\corresponding{%
+      \ifnum\value{aaai@corrfn}=0%
+        \footnote{Corresponding author\ifaaai@corrmulti{s}\fi.}%
+        \setcounter{aaai@corrfn}{\value{footnote}}%
+      \else%
+        \footnotemark[\value{aaai@corrfn}]%
+      \fi%
+    }
+    \hsize\textwidth%
+    \linewidth\hsize%
+    \vskip 0.625in minus 0.125in%
+    \centering%
+    {\LARGE\bf \@title \par}%
+    \vskip 0.1in plus 0.5fil minus 0.05in%
+    {\Large{\textbf{\aaai@theauthors\ifhmode\\\fi}}}%
+    \vskip .2em plus 0.25fil%
+    {\normalsize \aaai@affiliations\ifhmode\\\fi}%
+    \vskip 1em plus 2fil%
+  }%
+}%
+%
+\renewenvironment{abstract}{%
+  \centerline{\bf Abstract}%
+  \vspace{0.5ex}%
+  \setlength{\leftmargini}{10pt}%
+  \begin{quote}%
+    \small%
+}{%
+  \par%
+  \end{quote}%
+  \vskip 1ex%
+}%
+\newenvironment{links}{%
+  \newcommand{\link}[2]{\par\textbf{##1} --- \url{##2}}%
+  \setlength{\hangindent}{10pt}%
+  \setlength{\parskip}{2pt}%
+  \begin{flushleft}%
+}{%
+  \end{flushleft}%
+  \vskip 1ex%
+}%
+%
+% SECTIONS with less space
+\def\section{\@startsection {section}{1}{\z@}{-2.0ex plus -0.5ex minus -.2ex}{3pt plus 2pt minus 1pt}{\Large\bf\centering}}
+\def\subsection{\@startsection{subsection}{2}{\z@}{-2.0ex plus -0.5ex minus -.2ex}{3pt plus 2pt minus 1pt}{\large\bf\raggedright}}
+\def\subsubsection{\@startsection{subparagraph}{3}{\z@}{-6pt plus -2pt minus -1pt}{-1em}{\normalsize\bf}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{-6pt plus -2pt minus -1pt}{-1em}{\normalsize\bf}}%
+\setcounter{secnumdepth}{0}
+%
+% FOOTNOTES
+\footnotesep 6.65pt %
+\skip\footins 9pt plus 4pt minus 2pt
+\def\footnoterule{\kern-3pt \hrule width 5pc \kern 2.6pt }
+\setcounter{footnote}{0}
+%
+% FOOTNOTE-AREA INSERT REGISTERS
+% Two dedicated insert classes ensure the first-column footnote area always
+% appears in the correct order:
+%   1. body footnotes  (from abstract / introduction text, arabic numerals)
+%   2. title footnotes (from \equalcontrib, \corresponding, \thanks, symbols)
+%   3. copyright notice
+% count=1000 gives the same page-cost weight as \footins so TeX reserves
+% the correct amount of column space for each register.
+\newinsert\aaai@thanksins%
+\count\aaai@thanksins=1000%
+\dimen\aaai@thanksins=\maxdimen%
+\skip\aaai@thanksins=\skip\footins%
+%
+\newinsert\aaai@copyrightins%
+\count\aaai@copyrightins=1000%
+\dimen\aaai@copyrightins=\maxdimen%
+\skip\aaai@copyrightins=\skip\footins%
+%
+% Patch \@makecol to assemble: body footnotes, then title thanks, then copyright.
+% Budget accounting: \skip\aaai@thanksins and \skip\aaai@copyrightins are each set to
+% \skip\footins (the worst case: opening the footnote area with rule + gap).  When the
+% area is already open (body footnotes present, or thanks already appended) we only add
+% 4pt physically; the ~5pt deficit is silently absorbed by the infinite stretch glue that
+% \flushbottom places between paragraphs.  This keeps the page height exact in the
+% worst case (no body footnotes) and produces no overfull warnings in any case.
+\newif\ifaaai@hasfootnotes
+\let\aaai@orig@makecol\@makecol
+\def\@makecol{%
+  % Merge title/thanks footnotes and copyright into \footins so the
+  % standard \@makecol emits a single rule and gap for the whole area.
+  % TeX has already budgeted \@colht for all three registers (count=1000).
+  \ifvoid\aaai@thanksins\else
+    \setbox\footins\vbox{%
+      \boxmaxdepth\@maxdepth
+      \ifvoid\footins\else\unvbox\footins\fi
+      \unvbox\aaai@thanksins}%
+  \fi
+  \ifvoid\aaai@copyrightins\else
+    \global\aaai@copyrightpendingfalse
+    \ifnum\c@page=\aaai@titlepage\relax
+      \if@firstcolumn\else\aaai@copyrightmisplaced\fi
+    \else
+      \aaai@copyrightmisplaced
+    \fi
+    \setbox\footins\vbox{%
+      \boxmaxdepth\@maxdepth
+      \ifvoid\footins\else\unvbox\footins\fi
+      \vskip 2pt
+      \unvbox\aaai@copyrightins}%
+  \fi
+  \aaai@orig@makecol
+}
+%
+% Whenever a float or marginpar is processed, the output routine fires and TeX
+% empties every insert on the current page into its box register.  The kernel
+% puts \footins back (\@reinserts) but knows nothing about our two private
+% classes, so without the code below the title footnotes and copyright notice of
+% a page-1 column containing a float would sit in their boxes unbudgeted and
+% \@makecol would push them into the bottom margin.
+%
+% 1. In the pass that places a float or marginpar (\outputpenalty = -\@Mii or
+%    -\@Miii), just before the kernel puts the held column text (\@holdpg) back
+%    on the page, we re-insert our material at the *front* of \@holdpg, where it
+%    was before the float arrived.  Re-inserting after the held text (as
+%    \@reinserts does for \footins) is not enough: the column may then break
+%    inside that text and carry the copyright notice into the next column.  We
+%    only do this in that pass because the kernel is guaranteed to \unvbox
+%    \@holdpg right away; other code (e.g. cuted's strips) splits \@holdpg into
+%    boxes, where inserts would be lost.
+% 2. When the float is placed (count > 0, i.e. not a marginpar), the kernel
+%    measures the column in \@pageht; we add our material there like \footins.
+% 3. Any other output path that calls \@reinserts (e.g. cuted's strips) finds
+%    our boxes still full, so we re-insert them there like \footins.
+\newdimen\aaai@heldht
+\def\aaai@hold#1{%
+  \ifvoid#1\else
+    \global\advance\aaai@heldht\ht#1%
+    \global\advance\aaai@heldht\skip#1%
+    \global\advance\aaai@heldht\dp#1%
+    \global\setbox\@holdpg\vbox{\insert#1{\unvbox#1}\unvbox\@holdpg}%
+  \fi}
+\def\aaai@reinsert#1{%
+  \ifvoid#1\else
+    \ifnum\count\@currbox>\z@
+      \advance\@pageht\ht#1%
+      \advance\@pageht\skip#1%
+      \advance\@pageht\dp#1%
+    \fi
+    \insert#1{\unvbox#1}%
+  \fi}
+\g@addto@macro\@reinserts{%
+  \ifnum\count\@currbox>\z@ \advance\@pageht\aaai@heldht \fi
+  \global\aaai@heldht\z@
+  \aaai@reinsert\aaai@thanksins
+  \aaai@reinsert\aaai@copyrightins}
+% Wrap \@specialoutput at \begin{document} so packages that replace it in the
+% preamble (e.g. cuted) are covered as well.
+\AtBeginDocument{%
+  \let\aaai@orig@specialoutput\@specialoutput
+  \def\@specialoutput{%
+    \global\aaai@heldht\z@
+    \ifnum\outputpenalty<-\@Mi
+      \ifnum\outputpenalty>-\@Miv
+        \aaai@hold\aaai@thanksins
+        \aaai@hold\aaai@copyrightins
+      \fi
+    \fi
+    \aaai@orig@specialoutput}}
+%
+% Safety net: complain if the copyright notice ends up anywhere but the first
+% column of the title page, or is never typeset at all.
+\newif\ifaaai@copyrightpending
+\def\aaai@copyrightmisplaced{%
+  \PackageWarningNoLine{aaai2027}{The copyright notice was typeset on page
+    \the\c@page\space\if@firstcolumn(left column)\else(right column)\fi
+    \MessageBreak instead of the bottom of the first column of the first page}}
+\@ifundefined{AddToHook}{}{%
+  \AddToHook{enddocument/afterlastpage}{%
+    \ifaaai@copyrightpending
+      \PackageWarningNoLine{aaai2027}{The copyright notice was never typeset}%
+    \fi}}
+% LISTS AND PARAGRAPHS
+\parindent 10pt
+\topsep 4pt plus 1pt minus 2pt
+\partopsep 1pt plus 0.5pt minus 0.5pt
+\itemsep 0.5pt plus 1pt minus 0.5pt
+\parsep 2pt plus 1pt minus 0.5pt
+\leftmargin 10pt \leftmargini 13pt \leftmarginii 10pt \leftmarginiii 5pt \leftmarginiv 5pt \leftmarginv 5pt \leftmarginvi 5pt
+\labelwidth\leftmargini\advance\labelwidth-\labelsep \labelsep 5pt
+\def\@listi{\leftmargin\leftmargini}
+\def\@listii{\leftmargin\leftmarginii
+\labelwidth\leftmarginii\advance\labelwidth-\labelsep
+\topsep 2pt plus 1pt minus 0.5pt
+\parsep 1pt plus 0.5pt minus 0.5pt
+\itemsep \parsep}
+\def\@listiii{\leftmargin\leftmarginiii
+\labelwidth\leftmarginiii\advance\labelwidth-\labelsep
+\topsep 1pt plus 0.5pt minus 0.5pt
+\parsep \z@
+\partopsep 0.5pt plus 0pt minus 0.5pt
+\itemsep \topsep}
+\def\@listiv{\leftmargin\leftmarginiv
+\labelwidth\leftmarginiv\advance\labelwidth-\labelsep}
+\def\@listv{\leftmargin\leftmarginv
+\labelwidth\leftmarginv\advance\labelwidth-\labelsep}
+\def\@listvi{\leftmargin\leftmarginvi
+\labelwidth\leftmarginvi\advance\labelwidth-\labelsep}
+\abovedisplayskip 7pt plus2pt minus5pt%
+\belowdisplayskip \abovedisplayskip
+\abovedisplayshortskip 0pt plus3pt%
+\belowdisplayshortskip 4pt plus3pt minus3pt%
+% Less leading in most fonts (due to the narrow columns)
+% The choices were between 1-pt and 1.5-pt leading
+\def\normalsize{\@setfontsize\normalsize\@xpt{11}}   % 10 point on 11
+\def\small{\@setfontsize\small\@ixpt{10}}    % 9 point on 10
+\def\footnotesize{\@setfontsize\footnotesize\@ixpt{10}}  % 9 point on 10
+\def\scriptsize{\@setfontsize\scriptsize\@viipt{10}}  % 7 point on 8
+\def\tiny{\@setfontsize\tiny\@vipt{7}}    % 6 point on 7
+\def\large{\@setfontsize\large\@xipt{12}}    % 11 point on 12
+\def\Large{\@setfontsize\Large\@xiipt{14}}    % 12 point on 14
+\def\LARGE{\@setfontsize\LARGE\@xivpt{16}}    % 14 point on 16
+\def\huge{\@setfontsize\huge\@xviipt{20}}    % 17 point on 20
+\def\Huge{\@setfontsize\Huge\@xxpt{23}}    % 20 point on 23
+%
+% REPRODUCIBILITY CHECKLIST
+\RequirePackage{xcolor} % Needed for the reproducibility checklist
+\def\isChecklistMainFile{} % Signal the checklist that it's included from the main file
+
+\AtBeginDocument{%
+%
+  \AtBeginDocument{
+    % Outer hook fires during \begin{document} processing;
+    % inner hook is registered at that moment, so it fires after
+    % all other \AtBeginDocument hooks (including other packages).
+    % Add a float barrier to prevent figures/tables from bleeding into the references pages
+    \let\aaai@orig@bibliography\bibliography%
+    \renewcommand{\bibliography}[1]{\FloatBarrier\aaai@orig@bibliography{#1}}%
+  }
+%
+  \@ifpackageloaded{natbib}%
+    {%
+      % When natbib is in use, set the proper style and fix a few things
+      \let\cite\citep
+      \let\shortcite\citeyearpar
+      \setcitestyle{aysep={}}
+      \setlength\bibhang{0pt}
+      \bibliographystyle{aaai2027}
+    }{}%
+  \@ifpackageloaded{hyperref}%
+    {%
+      \PackageError{aaai}{You must not use hyperref in AAAI papers.}{You (or one of the packages you imported) are importing the hyperref package, which is forbidden in AAAI papers. You must remove it from the paper to proceed.}
+    }{}%
+  \@ifpackageloaded{bbm}%
+    {%
+      \PackageError{aaai}{You must not use bbm package in AAAI papers because it introduces Type 3 fonts which are forbidden.}{See https://tex.stackexchange.com/questions/479160/a-replacement-to-mathbbm1-with-type-1-fonts for possible alternatives.}
+    }{}%
+    \@ifpackageloaded{authblk}%
+    {%
+      \PackageError{aaai}{Package authblk is forbidden.}{Package authblk is forbidden. You must find an alternative.}
+    }{}%
+  \@ifpackageloaded{balance}%
+    {%
+      \PackageError{aaai}{Package balance is forbidden.}{Package balance is forbidden. You must find an alternative.}
+    }{}%
+  \@ifpackageloaded{CJK}%
+    {%
+      \PackageError{aaai}{Package CJK is forbidden.}{Package CJK is forbidden. You must find an alternative.}
+    }{}%
+  \@ifpackageloaded{flushend}%
+    {%
+      \PackageError{aaai}{Package flushend is forbidden.}{Package flushend is forbidden. You must find an alternative.}
+    }{}%
+  \@ifpackageloaded{fullpage}%
+    {%
+      \PackageError{aaai}{Package fullpage is forbidden.}{Package fullpage is forbidden. You must find an alternative.}
+    }{}%
+  \@ifpackageloaded{geometry}%
+    {%
+      \PackageError{aaai}{Package geometry is forbidden.}{Package geometry is forbidden. You must find an alternative.}
+    }{}%
+  \@ifpackageloaded{navigator}%
+    {%
+      \PackageError{aaai}{Package navigator is forbidden.}{Package navigator is forbidden. You must find an alternative.}
+    }{}%
+  \@ifpackageloaded{savetrees}%
+    {%
+      \PackageError{aaai}{Package savetrees is forbidden.}{Package savetrees is forbidden. You must find an alternative.}
+    }{}%
+  \@ifpackageloaded{setspace}%
+    {%
+      \PackageError{aaai}{Package setspace is forbidden.}{Package setspace is forbidden. You must find an alternative.}
+    }{}%
+  \@ifpackageloaded{stfloats}%
+    {%
+      \PackageError{aaai}{Package stfloats is forbidden.}{Package stfloats is forbidden. You must find an alternative.}
+    }{}%
+  \@ifpackageloaded{tabu}%
+    {%
+      \PackageError{aaai}{Package tabu is forbidden.}{Package tabu is forbidden. You must find an alternative.}
+    }{}%
+  \@ifpackageloaded{titlesec}%
+    {%
+      \PackageError{aaai}{Package titlesec is forbidden.}{Package titlesec is forbidden. You must find an alternative.}
+    }{}%
+  \@ifpackageloaded{tocbibind}%
+    {%
+      \PackageError{aaai}{Package tocbibind is forbidden.}{Package tocbibind is forbidden. You must find an alternative.}
+    }{}%
+  \@ifpackageloaded{ulem}%
+    {%
+      \PackageError{aaai}{Package ulem is forbidden.}{Package ulem is forbidden. You must find an alternative.}
+    }{}%
+  \@ifpackageloaded{wrapfig}%
+    {%
+      \PackageError{aaai}{Package wrapfig is forbidden.}{Package wrapfig is forbidden. You must find an alternative.}
+    }{}%
+}
+
+% The article class's \endthebibliography normally runs an empty-list warning
+% check (\@noitemerr) before closing the list. We bypass that check by pointing
+% directly to \endlist, preventing spurious warnings when natbib (or the AAAI
+% bibliography machinery) regenerates the environment.
+\let\endthebibliography=\endlist
+
+\end{filecontents*}
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage[preprint]{aaai2027}  % DO NOT CHANGE THIS
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm} % DO NOT CHANGE THIS
+\usepackage{natbib} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage[table]{xcolor}
+\frenchspacing % DO NOT CHANGE THIS
+\pdfinfo{/TemplateVersion (2027.1)}
+\setcounter{secnumdepth}{2}
+
+\newcommand{\qada}{\textsc{QADA}}
+\newcommand{\origin}{\textsc{Origin}}
+\newcommand{\qadau}{\textsc{QADA-Unfiltered}}
+\newcommand{\qadaa}{\textsc{QADA-Augmented}}
+\newcommand{\adp}{\operatorname{ADP}}
+
+\title{Supplementary Material for ``QADA: Quality-Aware Data Augmentation for Verilog Code Generation''}
+\author{
+Kexin Chen\textsuperscript{\rm 1},
+Yi Liu\textsuperscript{\rm 2},
+Dongsheng Zuo\textsuperscript{\rm 2},
+Xuhang Wang\textsuperscript{\rm 3},
+Qiang Xu\textsuperscript{\rm 2},
+Gang Chen\textsuperscript{\rm 1}\corresponding
+}
+\affiliations{
+\textsuperscript{\rm 1}Nanjing University of Aeronautics and Astronautics, Nanjing, China\\
+\textsuperscript{\rm 2}The Chinese University of Hong Kong, Hong Kong SAR, China\\
+\textsuperscript{\rm 3}Shanghai Jiao Tong University, Shanghai, China\\
+\{chenkexin0430, gangchensh\}@nuaa.edu.cn\\
+\{yliu22, dszuo, qxu\}@cse.cuhk.edu.hk\\
+wangxuhang@sjtu.edu.cn
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This supplementary material expands the methodology, semantic safeguards,
+experimental protocol, and interpretation of the results reported in the main
+paper. It describes the supported RTL scope, bidirectional conversion between
+Verilog abstract syntax trees and e-graph expressions, rewrite-rule families
+and their applicability conditions, bounded randomized extraction, end-to-end
+equivalence validation, synthesis-guided selection, decontamination, and
+size-matched training controls. It also reports an additional timing-constraint
+sensitivity study and discusses processor-scale behavior, validity filtering,
+reproducibility, and limitations. All definitions and numerical claims follow
+the final QADA terminology and experimental setup of the main paper;
+superseded preliminary results are not used.
+\end{abstract}
+
+\section{Relationship to the Main Paper}
+
+The main paper presents QADA as a data-construction framework rather than as a
+standalone RTL optimizer. Given an original design $V_{\mathrm{org}}$, QADA
+explores alternative implementations using rule-guided e-graph rewriting,
+reconstructs complete Verilog candidates, verifies every candidate against the
+original design, synthesizes verified candidates under paired settings, and
+retains candidates with favorable post-synthesis area--delay product (ADP).
+The selected variants augment the supervised fine-tuning corpus.
+
+This document supplies details that do not fit in the main paper. In
+particular, it clarifies that structural diversity means diversity of
+implementations within a fixed functional equivalence class. QADA does not
+invent new interfaces, pipeline stages, state machines, memories, or behavior.
+It changes eligible combinational expression subtrees while preserving their
+surrounding RTL context. The distinction is important: the purpose of the
+rewriter is to expose different operator structures, factorizations, logic
+depths, and synthesis mappings for the same task, not to increase functional
+coverage by creating unrelated modules.
+
+This supplementary material reports only the final QADA experiments used by
+the submitted paper, including decontamination, TSMC 28-nm synthesis, a 20-ns
+primary clock setting, size-matched baselines, and the final downstream
+evaluation protocol. Preliminary results obtained with different corpora,
+technology libraries, timing settings, or evaluation procedures are omitted,
+because combining incompatible configurations would not constitute a
+controlled comparison.
+
+\section{End-to-End Data-Construction Pipeline}
+
+For each retained source design, QADA performs the following stages:
+
+\begin{enumerate}
+    \item normalize the RTL and remove exact or near duplicates;
+    \item parse the design and identify eligible combinational expression
+          subtrees;
+    \item translate each eligible subtree into a typed prefix expression;
+    \item apply applicable rewrite rules in an e-graph;
+    \item sample at most 20 candidate expressions and remove duplicates;
+    \item substitute each expression into its original AST location and emit a
+          complete Verilog design;
+    \item reject candidates that fail parsing, elaboration, or Yosys-based
+          equivalence checking;
+    \item synthesize the remaining candidates and their parent design using
+          identical settings; and
+    \item retain lower-ADP variants for the quality-aware corpus.
+\end{enumerate}
+
+Let $\mathcal{C}(V)$ be the unique reconstructed candidates sampled for parent
+$V$, and let $\mathcal{E}(V)\subseteq\mathcal{C}(V)$ contain candidates that
+pass end-to-end equivalence checking. The quality-aware retained set is
+
+\begin{equation}
+\mathcal{Q}(V)=\left\{u\in\mathcal{E}(V):
+\adp(u)<\adp(V)\right\}.
+\end{equation}
+
+The augmented dataset contains the original examples and sampled members of
+$\mathcal{Q}(V)$. If fewer qualifying variants are available for a parent,
+QADA does not relabel an inferior candidate as high quality. Corpus-level
+sampling controls the total dataset size and original-to-augmented ratio.
+
+\subsection{Why Verification and Synthesis Are Separate Filters}
+
+Equivalence and implementation quality answer different questions. Formal
+checking asks whether a reconstructed candidate implements the same bit-vector
+function and sequential transition relation as its parent. Synthesis asks how
+that verified expression is mapped under a particular library, constraint set,
+and optimization flow. A candidate may be equivalent but synthesize poorly;
+conversely, a low static expression cost does not guarantee favorable mapped
+area or delay. QADA therefore does not substitute synthesis success for
+correctness, and it does not substitute formal equivalence for quality
+measurement.
+
+This separation also explains the comparison with LLM-based rewriting. An LLM
+can generate broad textual changes and a verifier can reject incorrect outputs,
+but verification does not improve the yield of the generator itself. QADA
+instead explores a constrained rule-defined equivalence space and uses formal
+checking as an independent end-to-end safeguard for reconstruction and
+Verilog-specific semantic corner cases.
+
+\section{RTL Representation and Rewrite Scope}
+
+\subsection{Bidirectional AST--S-Expression Conversion}
+
+QADA parses Verilog into an abstract syntax tree (AST). An eligible expression
+is recursively encoded in prefix form, so operator precedence and operand
+nesting are explicit. For example,
+
+\begin{equation}
+(a\ll b)\ll c
+\quad\longleftrightarrow\quad
+(\textsc{ShiftLeft}\ (\textsc{ShiftLeft}\ a\ b)\ c).
+\end{equation}
+
+The e-graph operates on this symbolic form. During materialization, the sampled
+S-expression is converted back into an expression AST and substituted only at
+the original source location. Declarations, module ports, event controls, and
+the rest of the AST are preserved. Parentheses and explicit intermediate casts
+or extensions are emitted where required to retain the intended bit-vector
+interpretation.
+
+The round trip is treated as an implementation that must be checked, not as an
+assumed proof of correctness. This design choice is motivated by Verilog's
+context-dependent sizing rules: two mathematically equal integer expressions
+can differ after finite-width truncation, sign extension, unsized-constant
+interpretation, or logical-versus-arithmetic shifting. Every reconstructed
+candidate therefore proceeds through full-design elaboration and equivalence
+checking.
+
+\subsection{Supported and Preserved Constructs}
+
+The parser accepts a conservative synthesizable IEEE 1364-2005 Verilog subset.
+Within accepted modules, rewrite targets can include fixed-width arithmetic,
+logical and bitwise operators, comparisons, conditional expressions,
+concatenations, bit selections, and shifts whose semantics can be resolved
+conservatively. Targets may occur in continuous assignments and in
+combinational expressions used by procedural assignments, conditions,
+next-state logic, and output logic.
+
+The following structures are preserved rather than rewritten:
+
+\begin{itemize}
+    \item module names, ports, parameter interfaces, and hierarchy;
+    \item clock and reset event controls;
+    \item registers, state variables, nonblocking-assignment boundaries, and
+          pipeline stages;
+    \item memory declarations, memory organization, and memory-port structure;
+    \item the ordering and priority semantics of procedural control flow; and
+    \item generate-time structure outside an eligible materialized expression.
+\end{itemize}
+
+Accordingly, QADA does not perform retiming, register insertion or removal,
+FSM re-encoding, memory restructuring, pipeline modification, or interface
+changes. In a sequential design, it rewrites only combinational functions
+between existing state elements. This preservation creates a direct
+correspondence between the original and candidate state boundaries, which
+supports equivalence checking of next-state and output functions under shared
+inputs and state variables.
+
+\subsection{Semantic Applicability Conditions}
+
+Rules are interpreted over finite-width synthesis-oriented bit vectors, not
+unbounded mathematical integers. Before enabling a width- or sign-sensitive
+rule, QADA checks the available type and context information. The relevant
+conditions include:
+
+\begin{itemize}
+    \item operand and result widths, including the width of intermediate
+          expressions;
+    \item signedness of operands and the effective signedness of the result;
+    \item truncation or extension introduced by the destination context;
+    \item whether a constant is explicitly sized and whether it is signed;
+    \item whether a right shift is logical or arithmetic;
+    \item whether a shift amount is statically resolvable where required; and
+    \item whether a transformation changes behavior in the presence of
+          synthesis-irrelevant four-state distinctions.
+\end{itemize}
+
+Ambiguous cases are skipped. QADA uses two-valued, synthesis-oriented semantics
+consistent with downstream logic synthesis and Yosys equivalence checking; it
+does not claim to preserve every possible X/Z-sensitive simulation effect.
+
+\section{Rewrite Rules and Structural Diversity}
+
+QADA uses 76 rules collected from algebraic identities, compiler
+transformations, Boolean simplification, and hardware-oriented datapath
+patterns. The rules are organized by semantic family, and applicability checks
+specialize a symbolic identity to the concrete widths and signedness of the
+matched RTL expression. Table~\ref{tab:rules} gives representative rules and
+the conditions most important for interpreting them safely. Here, $?$ denotes
+an arbitrary matched subexpression.
+
+\begin{table*}[t]
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.13\textwidth}p{0.31\textwidth}p{0.46\textwidth}}
+\toprule
+Family & Representative transformation & Required interpretation or condition \\
+\midrule
+Boolean absorption
+& $A\land(A\lor B)\rightarrow A$
+& Operands are interpreted as Boolean conditions. \\
+Bitwise absorption
+& $A\mathbin{|}(A\mathbin{\&}B)\rightarrow A$
+& Operands have compatible vector widths; the operation is bitwise. \\
+Idempotence
+& $A\lor A\rightarrow A$; $A\mathbin{\&}A\rightarrow A$
+& Result width and Boolean/bitwise operator class are preserved. \\
+Double negation
+& $\neg(\neg A)\rightarrow A$
+& Logical and bitwise negation are kept distinct. \\
+Reassociation
+& $A+(B+C)\leftrightarrow(A+B)+C$
+& Intermediate-width and overflow behavior must match in the concrete context. \\
+Factorization
+& $A B+A C\rightarrow A(B+C)$
+& Signedness, multiplication width, addition width, and final truncation agree. \\
+Identity/\allowbreak annihilator
+& $A+0\rightarrow A$;\allowbreak{} $A\times1\rightarrow A$;\allowbreak{} $A\times0\rightarrow0$
+& Constants are emitted with compatible size and signedness. \\
+Strength reduction
+& $A\times2\leftrightarrow A\ll1$
+& The shift and multiplication use an equivalent result width and signedness. \\
+Shift merging
+& $(A\ll B)\ll C\leftrightarrow A\ll(B+C)$
+& Intermediate truncation cannot discard information needed by the merged form. \\
+Power-of-two mapping
+& $A\times2^B\leftrightarrow A\ll B$
+& Power and shift amount are valid, and extension/truncation behavior matches. \\
+Bit extraction
+& $(A\gg B)\mathbin{\&}1\rightarrow A[B]$
+& The shift is logical, the selected index is valid, and the result is one bit. \\
+XOR expansion
+& $A\oplus B\rightarrow(A\mathbin{\&}\neg B)\mathbin{|}(\neg A\mathbin{\&}B)$
+& All operators are bitwise and widths are compatible. \\
+Modular simplification
+& $A\bmod1\rightarrow0$
+& The concrete language semantics of the operands and result are respected. \\
+\bottomrule
+\end{tabular}
+\caption{Representative QADA rewrite families. Symbolic identities are enabled
+only when their finite-width Verilog interpretations agree. Independent
+full-design equivalence checking remains mandatory after materialization.}
+\label{tab:rules}
+\end{table*}
+
+The 76-rule count alone does not determine the size of the explored space.
+Equality saturation repeatedly applies rules at all matching e-classes, so
+local transformations compose. Reassociation can expose a factorization;
+factorization can expose a constant; strength reduction can expose a shift
+merge. Because an e-graph adds alternatives without deleting the original
+representation, different rule orders coexist and the conventional
+phase-ordering problem is reduced.
+
+Structural richness is therefore measured in the AST/S-expression space under
+functional equivalence. Variants may differ in operator count, tree depth,
+sharing opportunities, mux structure, Boolean form, or arithmetic
+factorization. They may consequently induce different mapped netlists even
+when their behavioral relation is identical.
+
+\section{Bounded Randomized Candidate Extraction}
+
+Exhaustively enumerating every expression represented by a saturated e-graph
+is generally impractical because the represented equivalence space can grow
+combinatorially. QADA instead uses bounded randomized extraction. For each
+parent design, it attempts at most 20 complete candidate extractions. At an
+e-class, the extractor selects an e-node and recursively selects compatible
+children until a complete expression is constructed. Canonical serialized
+S-expressions are used as keys, so repeated samples and formatting-only changes
+do not create additional variants.
+
+\begin{algorithm}[t]
+\caption{Bounded extraction and quality-aware filtering}
+\label{alg:extract}
+\begin{algorithmic}[1]
+\REQUIRE Parent RTL $V$, extraction budget $B=20$
+\ENSURE Verified lower-ADP variants $\mathcal{Q}(V)$
+\STATE Parse $V$ and construct an e-graph for each eligible expression
+\STATE Apply applicable rewrite rules subject to resource limits
+\STATE $S\leftarrow\emptyset$
+\FOR{$i=1$ to $B$}
+    \STATE $e\leftarrow$ recursively sample a complete expression from the root e-class
+    \STATE Insert canonical expression $e$ into $S$
+\ENDFOR
+\STATE $Q\leftarrow\emptyset$
+\FOR{each unique $e\in S$}
+    \STATE Reconstruct complete candidate RTL $u$ by substituting $e$ into $V$
+    \IF{$u$ parses and elaborates and $u\equiv V$ under end-to-end checking}
+        \STATE Synthesize $u$ with the same setup used for $V$
+        \IF{$\adp(u)<\adp(V)$}
+            \STATE $Q\leftarrow Q\cup\{u\}$
+        \ENDIF
+    \ENDIF
+\ENDFOR
+\RETURN $Q$
+\end{algorithmic}
+\end{algorithm}
+
+The sampling seed affects which valid expressions are visited, but it cannot
+turn an invalid expression into an accepted sample: every materialized output
+must pass the same verification and synthesis filters. The fixed budget is a
+practical tradeoff because every additional candidate incurs reconstruction,
+formal checking, and commercial synthesis cost. Under the reported setting,
+the extraction stage produces an average of 6.29 unique structural variants
+per parent before synthesis-guided filtering.
+
+\section{Equivalence Validation}
+
+\subsection{Validation Procedure}
+
+Each candidate is compared with its parent rather than with another rewritten
+candidate. The flow first checks parsing and elaboration. It then constructs a
+miter that places the two implementations under common inputs. For
+combinational logic, an output inequality creates the proof obligation. For
+sequential designs, preserved state boundaries allow corresponding next-state
+and output functions to be compared under common input and state variables.
+Yosys~\cite{wolf2013yosys} lowers and simplifies the designs and applies
+SAT-based proof procedures to the resulting miter~\cite{brand1993verification,gupta2006sat}.
+
+Acceptance requires the configured proof to establish equivalence. A timeout,
+unsupported construct, elaboration disagreement, proof failure, or discovered
+counterexample causes rejection. Rejected candidates do not reach the quality
+selection stage and are excluded from reported synthesis results.
+
+\subsection{Why Locally Valid Rules Can Still Produce a Rejected Candidate}
+
+During development, end-to-end checking identified reconstruction-level corner
+cases involving truncation and extension, overflow boundaries, signed/unsigned
+mixing, and constant sizing. Such a rejection does not imply that an abstract
+algebraic identity is false. It indicates that either its applicability
+condition was insufficient for the concrete Verilog context or that the
+AST--S-expression--AST round trip did not preserve that context. This is why
+QADA retains both safeguards: rule conditions reduce the creation of unsafe
+candidates, while whole-design checking prevents an unsafe materialization from
+entering the corpus.
+
+\section{Synthesis-Guided Quality Selection}
+
+For every verified candidate $u$ and its parent $V$, QADA invokes Synopsys
+Design Compiler with the same technology library, operating conditions,
+constraints, scripts, and optimization settings. It computes
+
+\begin{equation}
+\adp(V)=A_{\mathrm{comb}}(V)D_{\mathrm{crit}}(V),
+\end{equation}
+
+where $A_{\mathrm{comb}}$ is combinational cell area and
+$D_{\mathrm{crit}}$ is critical-path delay. Combinational area is used because
+the rewrite stage preserves registers, memories, and pipeline boundaries.
+Candidates with missing, zero, or invalid reports are excluded. The selection
+criterion is strict: a candidate is retained only if its measured ADP is lower
+than that of its own parent under the paired run.
+
+Equivalent expressions can have different ADP because elaboration and
+technology mapping expose different sharing, factoring, mux, buffering, and
+cell-selection opportunities. For example, provided the intermediate width
+prevents information loss, replacing two cascaded variable shifts
+$(A\ll B)\ll C$ with $A\ll(B+C)$ can consolidate shift structure. The benefit
+is empirical rather than assumed: QADA measures the mapped results and retains
+the variant only when the actual paired synthesis result improves.
+
+The reported augmentation table in the main paper therefore characterizes the
+coverage and magnitude of improvements found by the selection pipeline; it is
+not an unbiased estimate that a random rewrite will always improve ADP. The
+downstream 
+\qadau{} versus \qadaa{} comparison is the controlled experiment that tests
+whether quality-aware selection produces a more useful training distribution.
+
+\section{Additional Timing-Constraint Sensitivity Study}
+
+The main experiments use a 20-ns primary clock period and report paired 28-nm
+results. To examine whether the rewritten designs depend on a single relaxed
+constraint, we additionally synthesized representative retained designs at
+100, 80, 50, 30, 20, and 10 ns while holding the other synthesis settings
+fixed. Table~\ref{tab:clock_sweep} reports the resulting worst negative slack
+(WNS), area, delay, and ADP. These are sensitivity runs for fixed retained
+designs, not a replacement for the paired main-paper table; small differences
+from the main table can arise because this sweep is a separate synthesis batch.
+
+\begin{table*}[t]
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+Design & Metric & 100 ns & 80 ns & 50 ns & 30 ns & 20 ns & 10 ns \\
+\midrule
+\multirow{4}{*}{ALU}
+& WNS (ns) & 97.92 & 77.92 & 47.92 & 27.92 & 17.92 & 7.92 \\
+& Area ($\mu$m$^2$) & 1184.78 & 1184.78 & 1184.78 & 1184.78 & 1184.78 & 1187.68 \\
+& Delay (ns) & 2.08 & 2.08 & 2.08 & 2.08 & 2.08 & 2.08 \\
+& ADP & 2464.34 & 2464.34 & 2464.34 & 2464.34 & 2464.34 & 2470.37 \\
+\midrule
+\multirow{4}{*}{FMA}
+& WNS (ns) & 95.90 & 75.90 & 45.90 & 25.90 & 15.90 & 5.91 \\
+& Area ($\mu$m$^2$) & 4324.57 & 4324.57 & 4324.57 & 4324.57 & 4324.57 & 4328.86 \\
+& Delay (ns) & 4.10 & 4.10 & 4.10 & 4.10 & 4.10 & 4.09 \\
+& ADP & 17730.75 & 17730.75 & 17730.75 & 17730.75 & 17730.75 & 17705.02 \\
+\midrule
+\multirow{4}{*}{MUX}
+& WNS (ns) & 98.44 & 78.44 & 48.44 & 28.44 & 18.44 & 8.44 \\
+& Area ($\mu$m$^2$) & 3128.58 & 3129.21 & 3129.21 & 3129.21 & 3129.21 & 3129.21 \\
+& Delay (ns) & 1.54 & 1.54 & 1.54 & 1.54 & 1.54 & 1.54 \\
+& ADP & 4818.01 & 4818.98 & 4818.98 & 4818.98 & 4818.98 & 4818.98 \\
+\midrule
+\multirow{4}{*}{MCM}
+& WNS (ns) & 97.31 & 77.31 & 47.31 & 27.31 & 17.31 & 7.31 \\
+& Area ($\mu$m$^2$) & 4025.07 & 4159.51 & 4159.39 & 4159.51 & 4159.51 & 4159.64 \\
+& Delay (ns) & 2.68 & 2.68 & 2.68 & 2.68 & 2.68 & 2.68 \\
+& ADP & 10787.19 & 11147.49 & 11147.15 & 11147.49 & 11147.49 & 11147.83 \\
+\midrule
+\multirow{4}{*}{MIPS CPU}
+& WNS (ns) & 93.47 & 73.48 & 43.47 & 23.48 & 13.47 & 3.47 \\
+& Area ($\mu$m$^2$) & 28791.50 & 28803.73 & 28807.13 & 28836.36 & 28811.66 & 28806.50 \\
+& Delay (ns) & 6.51 & 6.51 & 6.51 & 6.51 & 6.51 & 6.51 \\
+& ADP & 187432.69 & 187512.25 & 187534.40 & 187724.70 & 187563.93 & 187530.30 \\
+\bottomrule
+\end{tabular}
+\caption{Timing-constraint sensitivity of representative retained QADA
+designs under the TSMC 28-nm flow. ADP is in $\mu\mathrm{m}^{2}\!\cdot\!\mathrm{ns}$.
+Positive WNS indicates that the design meets the applied constraint.}
+\label{tab:clock_sweep}
+\end{table*}
+
+All listed designs remain timing-clean at 10 ns. In several cases the mapped
+area and delay are unchanged across much of the sweep, indicating that the
+constraint remains looser than the intrinsic critical path. At tighter
+constraints, the synthesis tool may resize cells or alter buffering, causing
+small ADP fluctuations. MCM exhibits a larger step between 100 and 80 ns,
+which is consistent with a discrete mapping change rather than a monotonic
+property of the RTL expression. These results should not be interpreted as
+showing that tighter constraints always improve or preserve ADP; they show that
+the examined retained designs remain synthesizable and timing-clean throughout
+the tested range.
+
+\section{Dataset Construction and Controls}
+
+\subsection{Decontamination}
+
+All training corpora are decontaminated against RTLLM v2.0 before fine-tuning.
+Exact duplicates are detected after normalizing Verilog tokens. Near-duplicate
+candidates are retrieved with MinHash over token 5-grams and then evaluated
+using exact Jaccard similarity~\cite{broder1997resemblance}. Samples with
+similarity at least 0.8 are removed. Samples above 0.6 are manually inspected
+for common functionality, structure, interfaces, and provenance. When a parent
+is removed, every variant derived from it is also removed, preventing
+augmentation from reintroducing a contaminated design.
+
+This procedure removes more than 3,000 original designs and nearly 10,000
+variants. No exact benchmark match remains, and the maximum retained Jaccard
+similarity is 0.093. Decontamination is applied consistently across comparison
+corpora so that QADA does not receive a looser overlap criterion than the
+baselines.
+
+\subsection{Size-Matched Corpora}
+
+The submitted experiments use an \origin{} corpus of 20,428 designs and seven
+comparison corpora of 78,530 examples. The larger corpora are matched in number
+of training examples. \textsc{Origin-Duplicated} resamples the original corpus
+and therefore controls for additional optimizer updates and repeated exposure
+without adding semantic content. \textsc{Origin-LLMRewrite},
+\textsc{Origin-OpenRTLSet}, \textsc{Origin-VerilogEval}, and
+\textsc{Origin-CodeV} represent alternative augmentation strategies.
+
+The most direct quality-awareness control compares \qadau{} and \qadaa{}.
+They use the same source parents, per-parent augmentation budget,
+original-to-augmented ratio, total corpus size, and sampling seed. Both draw
+from formally verified e-graph variants. \qadau{} samples verified variants
+without using post-synthesis quality, whereas \qadaa{} admits only variants
+with lower ADP than their parent. Thus, the difference between these two
+corpora isolates the synthesis-guided selection criterion more directly than a
+comparison with an unrelated augmentation method.
+
+Table~\ref{tab:corpora} summarizes the role of every training condition. It is
+important that ``size matched'' refers to the number of training examples and
+optimizer updates, not to token-for-token identity: the augmentation methods
+naturally produce responses and instructions of different lengths.
+
+\begin{table*}[t]
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.20\textwidth}rp{0.28\textwidth}p{0.32\textwidth}}
+\toprule
+Training corpus & Examples & Added information & Primary controlled question \\
+\midrule
+Base Model & -- & No supervised RTL fine-tuning & Zero-shot reference \\
+\origin & 20,428 & Original decontaminated RTL & Effect of ordinary domain fine-tuning \\
+\textsc{Origin-Duplicated} & 78,530 & Repeated original examples & Effect of scale and additional updates alone \\
+\textsc{Origin-LLMRewrite} & 78,530 & LLM-generated RTL rewrites & Open-ended generate-and-verify augmentation \\
+\textsc{Origin-OpenRTLSet} & 78,530 & Additional open-source RTL & More unrelated real RTL at matched size \\
+\textsc{Origin-VerilogEval} & 78,530 & Concise generated descriptions & Code-to-description instruction augmentation \\
+\textsc{Origin-CodeV} & 78,530 & Multilevel generated summaries & Stronger structured description augmentation \\
+\qadau & 78,530 & Verified e-graph variants sampled without ADP selection & Benefit of constrained verified structural variation \\
+\qadaa & 78,530 & Verified variants with lower parent-relative ADP & Incremental benefit of synthesis-guided quality selection \\
+\bottomrule
+\end{tabular}
+\caption{Training-corpus controls used in the submitted QADA evaluation.}
+\label{tab:corpora}
+\end{table*}
+
+\subsection{Why Corpus Size Alone Does Not Explain the Result}
+
+Resampling \origin{} does improve some Pass@$k$ metrics, confirming that
+additional training exposure is a real contributor. However,
+\textsc{Origin-Duplicated} remains below \qadaa{} on all reported syntax and
+functional metrics. The comparison does not support the claim that every gain
+comes only from increasing the number of rows. It indicates that the content
+of the added examples---verified implementation diversity and, additionally,
+quality-aware selection---changes the learned candidate distribution.
+
+The strongest evidence for the quality signal is the controlled
+\qadau{}--\qadaa{} comparison. Since the two corpora are matched beyond total
+size, the observed improvements in Pass@$k$, valid-candidate coverage, and
+conditional ADP are associated with which verified variants are selected, not
+merely with how many examples are presented.
+
+\section{Fine-Tuning and Evaluation Details}
+
+All models use Meta-Llama-3-8B-Instruct~\cite{grattafiori2024llama} with
+LoRA~\cite{hu2022lora} implemented in LLaMA-Factory~\cite{zheng2024llamafactory}.
+LoRA rank is 8 and is applied to all configured target modules. Training uses a
+per-device batch size of 4 and eight gradient-accumulation steps, giving an
+effective batch size of 32. The learning rate is $10^{-4}$ with cosine decay
+and a 10\% warmup ratio. Maximum sequence length is 2048 tokens, bf16 mixed
+precision is enabled, and every corpus is trained for one epoch on an NVIDIA
+L40 GPU with seed 42.
+
+RTL-target corpora use the module declaration as the instruction and the
+complete Verilog module as the response. For the code-to-description controls,
+Meta-Llama-3-8B-Instruct produces one annotation for each original design at
+temperature 0.4. The VerilogEval-style condition uses a concise functional
+specification, while the CodeV-style condition combines module-, block-, and
+implementation-level summaries. Both keep the original RTL as the target and
+are resampled to the common 78,530-example size with seed 42.
+
+For each of the 50 RTLLM v2.0 tasks, a model generates 20 candidates at
+temperature 0.5 and top-$p$ 1.0 with seed 42. No iterative repair is applied.
+Syntax Pass@$k$ requires successful compilation; Functional Pass@$k$ also
+requires passing the supplied simulation testbench. With $n=20$ samples and
+$c$ successful samples, the unbiased estimator is
+
+\begin{equation}
+\operatorname{Pass@}k=\mathbb{E}_{\mathrm{tasks}}
+\left[1-\frac{\binom{n-c}{k}}{\binom{n}{k}}\right].
+\end{equation}
+
+Across the size-matched conditions, only the training corpus changes. Model,
+training schedule, number of optimizer updates, decoding, prompts, processing,
+and evaluation remain fixed.
+
+\subsection{Prompts and Sample Formatting}
+
+For RTL-target corpora, the instruction is the module declaration, including
+the module name, parameter list when present, port names, directions, and
+declared widths. The response is the complete module implementation. A
+schematic example is:
+
+\begin{quote}
+\textbf{Instruction:} Complete a synthesizable Verilog implementation for the
+following interface: \texttt{module m(input [7:0] a, b, output [8:0] y);}
+
+\textbf{Response:} The complete Verilog module, including declarations,
+behavior, and \texttt{endmodule}.
+\end{quote}
+
+The augmentation changes only the response RTL associated with a parent
+interface; it does not fabricate a different specification for an equivalent
+variant. Consequently, several training examples may share an instruction but
+provide different verified implementations. This aligned one-to-many
+supervision is the intended data augmentation signal.
+
+The VerilogEval-style annotation prompt asks for a concise functional
+description grounded only in the provided module. The CodeV-style prompt asks
+for complementary module-level purpose, block-level behavior, and
+implementation-level details. Generated annotations are treated as inputs;
+the original RTL remains the response. Annotations that expose source-collection
+identity or benchmark provenance are not retained, and the same
+decontamination parent policy applies.
+
+At inference time, each RTLLM v2.0 natural-language problem is formatted using
+the same evaluation wrapper for every trained model. The model is asked to
+return a complete synthesizable module matching the specified interface. No
+compiler message, simulation counterexample, synthesis report, or iterative
+repair feedback is supplied after generation.
+
+\section{Post-Synthesis Evaluation of Generated RTL}
+
+A generated candidate enters the QoR statistics only if it passes the
+functional testbench, synthesizes successfully, and produces non-zero area and
+delay. The number of valid candidates therefore measures joint functional and
+synthesis coverage. Average ADP is conditional on this validity filter and
+should be interpreted together with the count.
+
+The main paper uses a common-support subset of six RTLLM v2.0 tasks. A task is
+included only if every compared training corpus produces at least one valid
+candidate. This criterion is evaluated before comparing ADP values and does not
+select tasks because QADA happens to have low ADP. Common support avoids an
+undefined average for methods with no valid outputs, but it also means that the
+QoR table is not a claim about all 50 benchmark tasks.
+
+Conditional averages can be misleading when counts differ substantially. For
+example, a method may obtain a low mean from only a few valid candidates while
+another produces many more valid candidates with a similar mean. The submitted
+table reports both quantities. QADA-Augmented has the highest valid-candidate
+count on all six common-support tasks and the lowest mean ADP on five, while
+being narrowly second on \texttt{multi\_16bit}. This supports a joint
+interpretation: quality-aware training improves the probability of producing a
+usable candidate and generally shifts valid outputs toward favorable mapped
+implementations.
+
+\section{Processor-Scale Behavior}
+
+The MIPS CPU and VexRiscv experiments test whether useful rewrite opportunities
+remain in larger designs. The VexRiscv mapped design contains approximately
+140K cells, and QADA obtains a 3.54\% ADP reduction; the MIPS CPU result is
+12.59\% under the submitted paired setup. These gains are not attributed to a
+single universally dominant rewrite.
+
+In processor RTL, eligible expressions are spread across decode conditions,
+control predicates, datapath selection, write-back logic, arithmetic units,
+and interfaces. Boolean normalization can simplify repeated control terms;
+factorization can expose shared decode or enable conditions; shift and
+arithmetic rules can change datapath depth; and mux-style restructuring can
+change how synthesis recognizes selection logic. The final mapped effect is the
+accumulation of many local changes under global synthesis optimization.
+
+These results establish feasibility beyond small kernels, but they do not imply
+that QADA rewrites every part of a processor. Memories, pipeline stages,
+sequential boundaries, and unsupported constructs remain unchanged. The
+percentage of eligible logic and the availability of profitable equivalent
+forms depend on the source coding style and design structure.
+
+\section{Power and Metric Scope}
+
+ADP is the selection objective in the submitted QADA study. Earlier diagnostic
+experiments also inspected Design Compiler power estimates and found that the
+observed average trend was not obtained by uniformly increasing power, although
+some individual designs showed small increases. Those preliminary power values
+are not mixed into the submitted table because power estimation depends on
+activity assumptions and because the final AAAI selection protocol is defined
+by ADP.
+
+Accordingly, the paper should be read as demonstrating quality-aware selection
+for area and delay, not as claiming universal improvement in every PPA metric.
+A power-aware extension could use measured power or a multi-objective Pareto
+criterion, provided switching activity, clocks, operating conditions, and
+reporting methodology are controlled consistently for every parent--candidate
+pair.
+
+\section{Reproducibility Checklist}
+
+To reproduce a QADA comparison, the following information should be fixed and
+recorded:
+
+\begin{itemize}
+    \item exact source-design list and licenses;
+    \item parser version, accepted-language policy, and rejected files;
+    \item normalization, MinHash, Jaccard, and manual-review settings;
+    \item rewrite-rule version and finite-width applicability checks;
+    \item e-graph resource limits, extraction budget, and random seed;
+    \item canonicalization and duplicate-removal procedure;
+    \item Yosys version, miter construction, proof commands, and time limits;
+    \item synthesis-tool and library versions, operating corner, clocks,
+          constraints, scripts, and optimization options;
+    \item exact definitions of combinational area, critical-path delay, and
+          invalid reports;
+    \item parent-to-variant mapping and quality-selection decision;
+    \item corpus sampling policy and original-to-augmented ratio;
+    \item model checkpoint, LoRA target modules, optimizer configuration,
+          sequence length, seeds, and number of updates;
+    \item decoding prompts, temperature, top-$p$, sample count, and repair
+          policy; and
+    \item benchmark versions, testbenches, synthesis-validity criteria, and
+          common-support task list.
+\end{itemize}
+
+Reporting the parent-to-variant relation is especially important. It permits
+auditing that a selected candidate was compared against its own original under
+identical synthesis settings and that removing a contaminated parent also
+removed all of its descendants.
+
+\section{Limitations and Validity Considerations}
+
+\paragraph{Language coverage.}
+QADA intentionally supports a conservative Verilog subset. Unsupported
+SystemVerilog constructs, unusual elaboration behavior, and X/Z-sensitive
+semantics restrict coverage. Extending the parser is not sufficient by itself;
+the type analysis, rewrite conditions, reconstruction, and equivalence flow
+must be extended consistently.
+
+\paragraph{Finite extraction budget.}
+Twenty attempts do not enumerate the full e-graph. A profitable expression may
+remain unsampled, and different seeds can visit different valid candidates.
+The reported method is bounded randomized exploration, not exhaustive search.
+
+\paragraph{Tool and technology dependence.}
+ADP is measured with a particular synthesis tool, library, corner, and
+constraint set. Relative trends on the tested 28-nm flow are encouraging, and
+the timing sweep shows robustness of representative designs, but an expression
+selected for one flow is not guaranteed to dominate under every technology or
+objective.
+
+\paragraph{Selection bias in the augmentation table.}
+Because QADA explicitly retains lower-ADP candidates, the selected-variant
+table demonstrates that the search finds improvements; it does not estimate the
+average effect of an arbitrary rewrite. The unfiltered-versus-quality-aware
+downstream comparison is necessary to evaluate the training value of the
+selection signal.
+
+\paragraph{Conditional QoR averages.}
+Generated-RTL ADP is computed only for functionally correct and synthesizable
+candidates. Counts and averages must be read jointly. Common support improves
+comparability but reduces the evaluated task set.
+
+\paragraph{Causal interpretation.}
+The size-matched controls isolate several major factors, but supervised
+fine-tuning remains a stochastic optimization process. Results establish a
+consistent association under fixed seeds and settings; additional multi-seed
+training would provide a fuller estimate of variance.
+
+\section{Concluding Remarks}
+
+The supplementary evidence reinforces the central claim of the submitted
+paper: functionally equivalent RTL implementations are not interchangeable as
+training examples. QADA uses constrained structural exploration to generate
+alternatives, end-to-end checking to protect correctness, and paired synthesis
+to distinguish candidates by measured implementation quality. The
+size-matched controls show that repeated exposure alone does not account for
+the downstream gains, while the controlled unfiltered comparison indicates
+that synthesis-guided selection contributes beyond verified rewriting itself.
+At the same time, the scope of the conclusions is deliberately bounded by the
+supported language subset, extraction budget, synthesis flow, and validity
+filters described in this document.
+
+\begin{thebibliography}{7}
+
+\bibitem[Brand(1993)]{brand1993verification}
+Daniel Brand. 1993.
+Verification of large synthesized designs.
+In \textit{Proceedings of the 1993 International Conference on
+Computer-Aided Design}, 534--537.
+
+\bibitem[Broder(1997)]{broder1997resemblance}
+Andrei Z. Broder. 1997.
+On the resemblance and containment of documents.
+In \textit{Proceedings of Compression and Complexity of SEQUENCES 1997},
+21--29.
+
+\bibitem[Grattafiori et~al.(2024)]{grattafiori2024llama}
+Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey,
+Abhishek Kadian, Ahmad Al-Dahle, Aiesha Letman, Akhil Mathur, Alan Schelten,
+Alex Vaughan, et~al. 2024.
+The Llama 3 herd of models.
+\textit{arXiv preprint arXiv:2407.21783}.
+
+\bibitem[Gupta, Ganai, and Wang(2006)]{gupta2006sat}
+Aarti Gupta, Malay K. Ganai, and Chao Wang. 2006.
+SAT-based verification methods and applications in hardware verification.
+In \textit{Formal Methods for the Design of Computer, Communication and
+Software Systems}, 108--143. Springer.
+
+\bibitem[Hu et~al.(2022)]{hu2022lora}
+Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li,
+Shean Wang, Liang Wang, Weizhu Chen, et~al. 2022.
+LoRA: Low-rank adaptation of large language models.
+In \textit{International Conference on Learning Representations}.
+
+\bibitem[Wolf, Glaser, and Kepler(2013)]{wolf2013yosys}
+Clifford Wolf, Johann Glaser, and Johannes Kepler. 2013.
+Yosys---a free Verilog synthesis suite.
+In \textit{Proceedings of the 21st Austrian Workshop on Microelectronics},
+1--6.
+
+\bibitem[Zheng et~al.(2024)]{zheng2024llamafactory}
+Yaowei Zheng, Richong Zhang, Junhao Zhang, Yanhan Ye, and Zheyan Luo. 2024.
+LLaMA-Factory: Unified efficient fine-tuning of 100+ language models.
+In \textit{Proceedings of the 62nd Annual Meeting of the Association for
+Computational Linguistics: System Demonstrations}, 400--410.
+
+\end{thebibliography}
+
+\end{document}
+
+
